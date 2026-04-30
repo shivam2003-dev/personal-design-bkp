@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map(post => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await post.render();
+
+// Calculate reading time and word count
+const body = post.body || '';
+const wordCount = body.split(/\s+/).filter(Boolean).length;
+const readingTime = `${Math.ceil(wordCount / 230)} min read`;
+---
+<PostLayout
+  frontmatter={{
+    ...post.data,
+    readingTime,
+    wordCount,
+  }}
+  headings={headings}
+>
+  <Content />
+</PostLayout>

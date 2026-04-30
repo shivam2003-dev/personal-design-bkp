@@ -1,0 +1,300 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PostCard from '../components/PostCard.astro';
+import Stats from '../components/Stats.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+const sortedPosts = allPosts.sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
+const featuredPost = sortedPosts[0];
+const recentPosts = sortedPosts.slice(1, 7);
+
+// Gather unique tags and categories
+const allTags = [...new Set(allPosts.flatMap(p => p.data.tags))];
+const allCategories = [...new Set(allPosts.map(p => p.data.category))];
+
+// Calculate reading time helper (rough estimate)
+function readingTime(body: string) {
+  const words = body.split(/\s+/).length;
+  const min = Math.ceil(words / 230);
+  return { time: `${min} min read`, words };
+}
+
+const categories = [
+  { name: 'DevOps', slug: 'devops', icon: '⚙️' },
+  { name: 'Security', slug: 'security', icon: '🔒' },
+  { name: 'Postgres', slug: 'postgres', icon: '🐘' },
+  { name: 'ML', slug: 'ml', icon: '🧠' },
+  { name: 'AI', slug: 'ai', icon: '🤖' },
+  { name: 'CV', slug: 'cv', icon: '👁️' },
+];
+---
+<BaseLayout title="Home">
+  <Header slot="header" />
+
+  <div class="home-layout">
+    <!-- Main column -->
+    <div class="home-main">
+
+      <!-- Now / Current Focus -->
+      <section class="now-section">
+        <SectionHeader title="Now" subtitle="What I'm currently focused on" />
+        <div class="now-card">
+          <p><strong>🎓 Masters in AI/ML</strong> — deep diving into neural architectures, optimization, and applied ML</p>
+          <p><strong>🔧 DevOps</strong> — building infrastructure, CI/CD pipelines, and cloud-native systems</p>
+          <p><strong>🛡️ Security</strong> — hardening systems, threat modeling, and security-first design</p>
+          <p><strong>🐘 Postgres</strong> — advanced query optimization, extensions, and database internals</p>
+        </div>
+      </section>
+
+      <!-- Featured Post -->
+      {featuredPost && (
+        <section>
+          <SectionHeader title="Latest" />
+          <PostCard
+            title={featuredPost.data.title}
+            date={featuredPost.data.date}
+            category={featuredPost.data.category}
+            tags={featuredPost.data.tags}
+            description={featuredPost.data.description}
+            readingTime={readingTime(featuredPost.body || '').time}
+            wordCount={readingTime(featuredPost.body || '').words}
+            slug={featuredPost.id}
+            featured={true}
+          />
+        </section>
+      )}
+
+      <!-- Recent Posts -->
+      {recentPosts.length > 0 && (
+        <section class="recent-section">
+          <SectionHeader title="Recent Posts" />
+          <div class="post-feed">
+            {recentPosts.map(post => (
+              <PostCard
+                title={post.data.title}
+                date={post.data.date}
+                category={post.data.category}
+                tags={post.data.tags}
+                description={post.data.description}
+                readingTime={readingTime(post.body || '').time}
+                wordCount={readingTime(post.body || '').words}
+                slug={post.id}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- Empty state -->
+      {allPosts.length === 0 && (
+        <section class="empty-state">
+          <SectionHeader title="Latest Posts" />
+          <div class="empty-card">
+            <p class="empty-icon">📝</p>
+            <p class="empty-text">No posts yet. Start writing!</p>
+            <p class="empty-hint">
+              Add <code>.md</code> files to <code>src/content/posts/</code> to get started.
+            </p>
+            <div class="empty-example">
+              <p class="empty-example-label">Example frontmatter:</p>
+              <pre><code>---
+title: "My First Post"
+date: "2026-04-30"
+category: "devops"
+tags: ["docker", "kubernetes"]
+description: "A quick intro..."
+---
+
+Your content here...</code></pre>
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="home-sidebar">
+      <!-- Stats -->
+      <section>
+        <SectionHeader title="Stats" />
+        <Stats postCount={allPosts.length} tagCount={allTags.length} categoryCount={allCategories.length} />
+      </section>
+
+      <!-- Categories -->
+      <section class="sidebar-section">
+        <SectionHeader title="Categories" />
+        <div class="category-list">
+          {categories.map(cat => {
+            const count = allPosts.filter(p => p.data.category === cat.slug).length;
+            return (
+              <a href={`/categories/${cat.slug}`} class="category-item">
+                <span class="cat-icon">{cat.icon}</span>
+                <span class="cat-name">{cat.name}</span>
+                <span class="cat-count">{count}</span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      <!-- Resources -->
+      <section class="sidebar-section">
+        <SectionHeader title="Quick Links" />
+        <div class="quick-links">
+          <a href="/resources" class="quick-link">📚 Resources & Reading List</a>
+          <a href="/tags" class="quick-link">🏷️ Browse by Tags</a>
+          <a href="/search" class="quick-link">🔍 Search Posts</a>
+        </div>
+      </section>
+
+      <!-- About blurb -->
+      <section class="sidebar-section">
+        <SectionHeader title="About" />
+        <p class="about-text">
+          DevOps engineer with a security foundation, doing masters in AI/ML.
+          Writing about things I learn — infrastructure, databases, machine learning, and everything in between.
+        </p>
+      </section>
+    </aside>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .home-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    margin-top: 2rem;
+  }
+  @media (min-width: 860px) {
+    .home-layout {
+      grid-template-columns: 1fr 280px;
+    }
+  }
+
+  /* Now section */
+  .now-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-accent);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+  }
+  .now-card p {
+    font-size: 0.85rem;
+    margin-top: 0.4rem;
+    line-height: 1.5;
+  }
+  .now-card p:first-child { margin-top: 0; }
+
+  /* Post feed */
+  .post-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .recent-section {
+    margin-top: 2rem;
+  }
+
+  /* Sidebar */
+  .home-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+  .sidebar-section { }
+
+  .category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .category-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    color: var(--color-text);
+    border-bottom: none;
+    transition: background 0.15s;
+  }
+  .category-item:hover {
+    background: var(--color-surface);
+    border-bottom: none;
+  }
+  .cat-icon { font-size: 1rem; }
+  .cat-name { flex: 1; }
+  .cat-count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    background: var(--color-tag-bg);
+    padding: 0.1em 0.4em;
+    border-radius: 2px;
+  }
+
+  .quick-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .quick-link {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--radius);
+    border-bottom: none;
+    color: var(--color-text);
+    transition: background 0.15s;
+  }
+  .quick-link:hover {
+    background: var(--color-surface);
+    border-bottom: none;
+  }
+
+  .about-text {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    line-height: 1.6;
+  }
+
+  /* Empty state */
+  .empty-card {
+    text-align: center;
+    padding: 3rem 2rem;
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .empty-text {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  .empty-hint {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    margin-top: 0.5rem;
+  }
+  .empty-example {
+    text-align: left;
+    max-width: 400px;
+    margin: 1.5rem auto 0;
+  }
+  .empty-example-label {
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+</style>

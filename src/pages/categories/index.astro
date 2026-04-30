@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+const categories = [
+  { name: 'DevOps', slug: 'devops', icon: '⚙️', desc: 'CI/CD, containers, infrastructure, cloud' },
+  { name: 'Security', slug: 'security', icon: '🔒', desc: 'Threat modeling, hardening, AppSec' },
+  { name: 'Postgres', slug: 'postgres', icon: '🐘', desc: 'Query optimization, internals, extensions' },
+  { name: 'ML', slug: 'ml', icon: '🧠', desc: 'Machine learning, deep learning, optimization' },
+  { name: 'AI', slug: 'ai', icon: '🤖', desc: 'LLMs, agents, applied AI' },
+  { name: 'CV', slug: 'cv', icon: '👁️', desc: 'Computer vision, image processing' },
+  { name: 'Misc', slug: 'misc', icon: '📌', desc: 'Everything else' },
+];
+---
+<BaseLayout title="Categories">
+  <Header slot="header" />
+
+  <div class="categories-page">
+    <h1 class="page-title">Categories</h1>
+    <p class="page-subtitle">Browse posts by topic</p>
+
+    <div class="cat-grid">
+      {categories.map(cat => {
+        const count = allPosts.filter(p => p.data.category === cat.slug).length;
+        return (
+          <a href={`/categories/${cat.slug}`} class="cat-card">
+            <span class="cat-card-icon">{cat.icon}</span>
+            <div class="cat-card-body">
+              <span class="cat-card-name">{cat.name}</span>
+              <span class="cat-card-desc">{cat.desc}</span>
+            </div>
+            <span class="cat-card-count">{count} posts</span>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .categories-page {
+    max-width: var(--content-width);
+    margin: 2rem auto;
+  }
+  .page-title {
+    font-size: 2rem;
+  }
+  .page-subtitle {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+  }
+  .cat-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+  .cat-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    transition: border-color 0.2s, background 0.2s;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .cat-card:hover {
+    border-color: var(--color-accent);
+    background: var(--color-surface);
+    border-bottom-color: var(--color-accent);
+  }
+  .cat-card-icon { font-size: 1.75rem; }
+  .cat-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .cat-card-name {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+  .cat-card-desc {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    margin-top: 0.15rem;
+  }
+  .cat-card-count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    background: var(--color-tag-bg);
+    padding: 0.2em 0.6em;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import TagCloud from '../../components/TagCloud.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+const tagMap = new Map<string, number>();
+allPosts.forEach(post => {
+  post.data.tags.forEach(tag => {
+    tagMap.set(tag, (tagMap.get(tag) || 0) + 1);
+  });
+});
+const tags = [...tagMap.entries()].sort((a, b) => b[1] - a[1]);
+---
+<BaseLayout title="Tags">
+  <Header slot="header" />
+
+  <div class="tags-page">
+    <h1 class="page-title">Tags</h1>
+    <p class="page-subtitle">{tags.length} tags across {allPosts.length} posts</p>
+
+    {tags.length === 0 ? (
+      <div class="empty-card">
+        <p class="empty-text">No tags yet.</p>
+        <p class="empty-hint">Tags will appear here once you add posts with tags in the frontmatter.</p>
+      </div>
+    ) : (
+      <div class="tag-list">
+        {tags.map(([tag, count]) => (
+          <a href={`/tags/${tag}`} class="tag-item">
+            <span class="tag">{tag}</span>
+            <span class="tag-count">{count}</span>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .tags-page {
+    max-width: var(--content-width);
+    margin: 2rem auto;
+  }
+  .page-title { font-size: 2rem; }
+  .page-subtitle {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+  }
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+  .tag-item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-bottom: none;
+  }
+  .tag-item:hover { border-bottom: none; }
+  .tag-count {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--color-muted);
+    opacity: 0.7;
+  }
+  .empty-card {
+    text-align: center;
+    padding: 3rem 2rem;
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    margin-top: 2rem;
+  }
+  .empty-text {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  .empty-hint {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+</style>

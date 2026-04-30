@@ -1,0 +1,123 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import TOC from '../components/TOC.astro';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    date: string;
+    category: string;
+    tags: string[];
+    description?: string;
+    readingTime?: string;
+    wordCount?: number;
+    image?: string;
+  };
+  headings: { depth: number; slug: string; text: string }[];
+}
+
+const { frontmatter, headings } = Astro.props;
+const formattedDate = new Date(frontmatter.date).toLocaleDateString('en-US', {
+  year: 'numeric', month: 'short', day: 'numeric',
+});
+---
+<BaseLayout title={frontmatter.title} description={frontmatter.description}>
+  <Header slot="header" />
+
+  <article class="post-layout">
+    <div class="post-header">
+      <span class="category-badge">{frontmatter.category}</span>
+      <h1>{frontmatter.title}</h1>
+      <div class="post-meta">
+        <time datetime={frontmatter.date}>{formattedDate}</time>
+        {frontmatter.readingTime && <span class="meta-sep">·</span>}
+        {frontmatter.readingTime && <span>{frontmatter.readingTime}</span>}
+        {frontmatter.wordCount && <span class="meta-sep">·</span>}
+        {frontmatter.wordCount && <span>{frontmatter.wordCount} words</span>}
+      </div>
+      {frontmatter.tags && (
+        <div class="post-tags">
+          {frontmatter.tags.map((tag: string) => (
+            <a href={`/tags/${tag}`} class="tag">{tag}</a>
+          ))}
+        </div>
+      )}
+    </div>
+
+    {frontmatter.image && (
+      <img src={frontmatter.image} alt={frontmatter.title} class="post-hero" />
+    )}
+
+    <div class="post-body-wrap">
+      {headings.length > 2 && (
+        <aside class="toc-sidebar">
+          <TOC headings={headings} />
+        </aside>
+      )}
+      <div class="post-body prose">
+        <slot />
+      </div>
+    </div>
+  </article>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .post-layout {
+    max-width: var(--content-width);
+    margin: 2rem auto 4rem;
+  }
+  .post-header {
+    margin-bottom: 2rem;
+  }
+  .post-header h1 {
+    margin-top: 0.5rem;
+    font-size: 2.25rem;
+  }
+  .post-meta {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+  }
+  .meta-sep {
+    margin: 0 0.4rem;
+    opacity: 0.4;
+  }
+  .post-tags {
+    margin-top: 0.75rem;
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .post-hero {
+    width: 100%;
+    margin: 1.5rem 0;
+    border: 1px solid var(--color-border);
+  }
+  .post-body-wrap {
+    position: relative;
+  }
+  .toc-sidebar {
+    display: none;
+  }
+  @media (min-width: 1200px) {
+    .post-body-wrap {
+      display: grid;
+      grid-template-columns: 1fr 200px;
+      gap: 2rem;
+    }
+    .toc-sidebar {
+      display: block;
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+    }
+  }
+  .prose :global(h2) { margin-top: 2.5rem; }
+  .prose :global(h3) { margin-top: 1.75rem; }
+  .prose :global(p + p) { margin-top: 1rem; }
+</style>

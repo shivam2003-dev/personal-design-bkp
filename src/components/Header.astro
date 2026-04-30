@@ -1,0 +1,88 @@
+---
+const navItems = [
+  { label: 'Home', href: '/' },
+  { label: 'Categories', href: '/categories' },
+  { label: 'Tags', href: '/tags' },
+  { label: 'Resources', href: '/resources' },
+  { label: 'Search', href: '/search' },
+];
+
+const currentPath = Astro.url.pathname;
+---
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark">▪</span>
+      <span class="logo-text">CVam Sight</span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      {navItems.map(item => (
+        <a
+          href={item.href}
+          class:list={['nav-link', { active: currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href)) }]}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--color-text);
+    border-bottom: none;
+  }
+  .logo:hover { border-bottom: none; }
+  .logo-mark {
+    color: var(--color-accent);
+    font-size: 1.4rem;
+  }
+  .main-nav {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .nav-link {
+    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius);
+    color: var(--color-muted);
+    border-bottom: none;
+    transition: color 0.15s, background 0.15s;
+  }
+  .nav-link:hover {
+    color: var(--color-text);
+    background: var(--color-surface);
+    border-bottom: none;
+  }
+  .nav-link.active {
+    color: var(--color-text);
+    background: var(--color-accent-light);
+    border-bottom: none;
+  }
+  @media (max-width: 640px) {
+    .main-nav { gap: 0; }
+    .nav-link { font-size: 0.75rem; padding: 0.3rem 0.45rem; }
+  }
+</style>

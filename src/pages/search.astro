@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+const searchData = allPosts.map(post => ({
+  title: post.data.title,
+  slug: post.id,
+  category: post.data.category,
+  tags: post.data.tags,
+  description: post.data.description || '',
+  date: post.data.date,
+}));
+---
+<BaseLayout title="Search">
+  <Header slot="header" />
+
+  <div class="search-page">
+    <h1 class="page-title">Search</h1>
+    <p class="page-subtitle">Find posts by title, tag, or description</p>
+
+    <div class="search-box">
+      <input
+        type="text"
+        id="search-input"
+        placeholder="Type to search..."
+        autocomplete="off"
+        autofocus
+      />
+    </div>
+
+    <div id="search-results" class="search-results"></div>
+
+    {allPosts.length === 0 && (
+      <div class="empty-card">
+        <p class="empty-text">No posts to search yet.</p>
+        <p class="empty-hint">Search will work once you add posts.</p>
+      </div>
+    )}
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<script define:vars={{ searchData }}>
+  const input = document.getElementById('search-input');
+  const resultsContainer = document.getElementById('search-results');
+
+  function search(query) {
+    if (!query.trim()) {
+      resultsContainer.innerHTML = '';
+      return;
+    }
+    const q = query.toLowerCase();
+    const matches = searchData.filter(post =>
+      post.title.toLowerCase().includes(q) ||
+      post.description.toLowerCase().includes(q) ||
+      post.category.toLowerCase().includes(q) ||
+      post.tags.some(t => t.toLowerCase().includes(q))
+    );
+
+    if (matches.length === 0) {
+      resultsContainer.innerHTML = '<p class="no-results">No matches found.</p>';
+      return;
+    }
+
+    resultsContainer.innerHTML = matches.map(post => `
+      <a href="/posts/${post.slug}" class="search-result">
+        <span class="category-badge">${post.category}</span>
+        <span class="result-title">${post.title}</span>
+        <span class="result-date">${new Date(post.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+      </a>
+    `).join('');
+  }
+
+  input.addEventListener('input', (e) => search(e.target.value));
+</script>
+
+<style>
+  .search-page {
+    max-width: var(--content-width);
+    margin: 2rem auto;
+  }
+  .page-title { font-size: 2rem; }
+  .page-subtitle {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+  }
+  .search-box {
+    margin-top: 1.5rem;
+  }
+  #search-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    font-family: var(--font-mono);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #search-input:focus {
+    border-color: var(--color-accent);
+  }
+  #search-input::placeholder {
+    color: var(--color-muted);
+    opacity: 0.5;
+  }
+  .search-results {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  :global(.search-result) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  :global(.search-result:hover) {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+  }
+  :global(.result-title) {
+    flex: 1;
+    font-weight: 500;
+  }
+  :global(.result-date) {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+  :global(.no-results) {
+    text-align: center;
+    padding: 2rem;
+    color: var(--color-muted);
+    font-style: italic;
+  }
+  .empty-card {
+    text-align: center;
+    padding: 3rem 2rem;
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    margin-top: 2rem;
+  }
+  .empty-text {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  .empty-hint {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+</style>

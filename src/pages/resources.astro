@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+
+const resources = [
+  {
+    section: 'AI / ML',
+    links: [
+      { title: 'fast.ai', url: 'https://www.fast.ai/', desc: 'Practical deep learning courses' },
+      { title: 'Papers With Code', url: 'https://paperswithcode.com/', desc: 'ML papers with implementations' },
+      { title: 'Distill.pub', url: 'https://distill.pub/', desc: 'Clear ML explanations' },
+      { title: 'Andrej Karpathy — YouTube', url: 'https://www.youtube.com/@AndrejKarpathy', desc: 'Neural nets from scratch' },
+    ],
+  },
+  {
+    section: 'DevOps',
+    links: [
+      { title: 'The DevOps Handbook', url: 'https://itrevolution.com/product/the-devops-handbook-second-edition/', desc: 'Essential DevOps reading' },
+      { title: 'Kubernetes Docs', url: 'https://kubernetes.io/docs/', desc: 'Official k8s documentation' },
+      { title: 'Terraform Registry', url: 'https://registry.terraform.io/', desc: 'IaC modules & providers' },
+    ],
+  },
+  {
+    section: 'Security',
+    links: [
+      { title: 'OWASP', url: 'https://owasp.org/', desc: 'Application security standards' },
+      { title: 'CIS Benchmarks', url: 'https://www.cisecurity.org/cis-benchmarks', desc: 'Security configuration guides' },
+      { title: 'PortSwigger Web Academy', url: 'https://portswigger.net/web-security', desc: 'Hands-on web security labs' },
+    ],
+  },
+  {
+    section: 'Postgres',
+    links: [
+      { title: 'PostgreSQL Docs', url: 'https://www.postgresql.org/docs/', desc: 'Official documentation' },
+      { title: 'pganalyze', url: 'https://pganalyze.com/docs', desc: 'Performance insights' },
+      { title: 'Use The Index, Luke', url: 'https://use-the-index-luke.com/', desc: 'SQL indexing & tuning' },
+    ],
+  },
+  {
+    section: 'Tools I Use',
+    links: [
+      { title: 'Neovim', url: 'https://neovim.io/', desc: 'Primary editor' },
+      { title: 'VS Code', url: 'https://code.visualstudio.com/', desc: 'Secondary editor' },
+      { title: 'Obsidian', url: 'https://obsidian.md/', desc: 'Knowledge management' },
+    ],
+  },
+];
+---
+<BaseLayout title="Resources">
+  <Header slot="header" />
+
+  <div class="resources-page">
+    <h1 class="page-title">Resources</h1>
+    <p class="page-subtitle">Curated links, tools, and references I find useful</p>
+
+    {resources.map(group => (
+      <section class="resource-section">
+        <SectionHeader title={group.section} />
+        <div class="link-list">
+          {group.links.map(link => (
+            <a href={link.url} target="_blank" rel="noopener" class="resource-link">
+              <span class="resource-title">{link.title}</span>
+              <span class="resource-desc">{link.desc}</span>
+              <span class="resource-arrow">↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .resources-page {
+    max-width: var(--content-width);
+    margin: 2rem auto;
+  }
+  .page-title { font-size: 2rem; }
+  .page-subtitle {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+  }
+  .resource-section {
+    margin-top: 2rem;
+  }
+  .link-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .resource-link {
+    display: grid;
+    grid-template-columns: 180px 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    color: var(--color-text);
+    border-bottom: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .resource-link:hover {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    border-bottom: none;
+  }
+  .resource-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .resource-desc {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+  .resource-arrow {
+    font-size: 0.85rem;
+    color: var(--color-accent);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .resource-link:hover .resource-arrow { opacity: 1; }
+
+  @media (max-width: 640px) {
+    .resource-link {
+      grid-template-columns: 1fr auto;
+    }
+    .resource-desc { display: none; }
+  }
+</style>
